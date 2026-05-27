@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1D9E75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PrintFlow">
+<meta name="description" content="Print shop management — work orders, materials, pricing, quotes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>PrintFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" rel="stylesheet">
+<style>
+:root {
+  --teal:       #1D9E75;
+  --teal-dark:  #0F6E56;
+  --teal-light: #E1F5EE;
+  --teal-mid:   #9FE1CB;
+  --bg:         #F7F8F6;
+  --surface:    #FFFFFF;
+  --surface2:   #F2F4F1;
+  --border:     rgba(0,0,0,.08);
+  --border2:    rgba(0,0,0,.14);
+  --text:       #1A1E1A;
+  --text2:      #5A6359;
+  --text3:      #8E9B8D;
+  --danger:     #DC3545;
+  --danger-bg:  #FEF0F0;
+  --danger-bdr: rgba(220,53,69,.25);
+  --excel:      #1D6F42;
+  --excel-bg:   #EBF5EE;
+  --excel-bdr:  rgba(29,111,66,.3);
+  --radius:     10px;
+  --radius-sm:  6px;
+  --shadow:     0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:  0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --font:       'DM Sans', system-ui, sans-serif;
+  --mono:       'DM Mono', monospace;
+  --sidebar-w:  210px;
+  --topbar-h:   52px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:      #111512;
+    --surface: #1A1E1A;
+    --surface2:#242824;
+    --border:  rgba(255,255,255,.08);
+    --border2: rgba(255,255,255,.14);
+    --text:    #E8EDE8;
+    --text2:   #8FA08E;
+    --text3:   #5A6A59;
+    --teal-light: rgba(29,158,117,.15);
+    --teal-mid:   rgba(29,158,117,.4);
+    --excel-bg:   rgba(29,111,66,.15);
+    --danger-bg:  rgba(220,53,69,.1);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+input,select,textarea,button{font-family:var(--font);font-size:13px;color:var(--text)}
+input,select,textarea{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:7px 10px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+textarea{resize:vertical;min-height:56px;line-height:1.5}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;height:100dvh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+  padding-bottom:var(--safe-bottom);
+}
+.sb-brand{
+  display:flex;align-items:center;gap:10px;
+  padding:16px 18px 14px;
+  border-bottom:1px solid var(--border);
+}
+.sb-brand-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.sb-brand-icon i{color:#fff;font-size:17px}
+.sb-brand-text h1{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.sb-brand-text p{font-size:10px;color:var(--text3);margin-top:1px;font-weight:400}
+.sb-section{padding:10px 0 4px}
+.sb-section-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;padding:0 18px 6px}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 18px;font-size:13px;font-weight:400;
+  color:var(--text2);cursor:pointer;
+  transition:background .12s,color .12s;
+  border-left:2px solid transparent;
+  user-select:none;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--teal-light);color:var(--teal-dark);font-weight:500;border-left-color:var(--teal)}
+.nav-item i{font-size:16px;flex-shrink:0}
+.sb-install-banner{
+  margin:12px 12px 0;padding:10px 12px;
+  background:var(--teal-light);border:1px solid var(--teal-mid);
+  border-radius:var(--radius-sm);font-size:11px;color:var(--teal-dark);
+  display:flex;flex-direction:column;gap:6px;
+}
+.sb-install-banner strong{font-weight:600;font-size:12px}
+.sb-install-banner button{background:var(--teal);color:#fff;border:none;border-radius:var(--radius-sm);padding:6px 10px;font-size:11px;font-weight:500;cursor:pointer;width:100%}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 20px;height:var(--topbar-h);min-height:var(--topbar-h);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-shrink:0;
+}
+.topbar h2{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.01em;white-space:nowrap}
+.content{flex:1;overflow-y:auto;padding:18px 20px;padding-bottom:calc(18px + var(--safe-bottom))}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 13px;border-radius:var(--radius-sm);
+  border:1px solid var(--border2);
+  background:var(--surface);color:var(--text);
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:background .12s,border-color .12s,box-shadow .12s;
+  white-space:nowrap;line-height:1;
+}
+.btn:hover{background:var(--surface2);border-color:var(--border2)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+.btn-danger{background:var(--danger-bg);border-color:var(--danger-bdr);color:var(--danger)}
+.btn-excel{background:var(--excel-bg);border-color:var(--excel-bdr);color:var(--excel)}
+.btn-sm{padding:5px 9px;font-size:11px;gap:4px}
+.btn i{font-size:14px}
+.btn-sm i{font-size:13px}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.icon-btn{
+  width:28px;height:28px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:transparent;
+  color:var(--text2);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all .12s;
+}
+.icon-btn:hover{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.icon-btn.danger:hover{background:var(--danger-bg);border-color:var(--danger-bdr);color:var(--danger)}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;
+  margin-bottom:14px;box-shadow:var(--shadow);
+}
+.sec-title{
+  font-size:10px;font-weight:600;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.07em;
+  margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+
+/* ── METRICS ── */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.metric-label{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.02em}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.tbl th{text-align:left;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;padding:0 10px 10px;border-bottom:1px solid var(--border)}
+.tbl td{padding:10px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--surface2)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.badge-amber{background:#FFF3CD;color:#856404}
+.badge-blue{background:#CFE2FF;color:#084298}
+.badge-green{background:#D1E7DD;color:#0A3622}
+.badge-red{background:#F8D7DA;color:#842029}
+.badge-teal{background:var(--teal-light);color:var(--teal-dark)}
+@media (prefers-color-scheme:dark){
+  .badge-amber{background:rgba(133,100,4,.25);color:#FFC107}
+  .badge-blue{background:rgba(8,66,152,.35);color:#90CAFF}
+  .badge-green{background:rgba(10,54,34,.4);color:#75E09A}
+  .badge-red{background:rgba(132,32,41,.3);color:#FF8B92}
+}
+
+/* ── FORMS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.01em}
+.search-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.search-bar i{color:var(--text3);font-size:16px;flex-shrink:0}
+.search-bar input{flex:1}
+
+/* ── LINE ITEMS ── */
+.li-hdr,.li-row{display:grid;grid-template-columns:2fr 68px 82px 82px 30px;gap:6px;align-items:center}
+.li-hdr{margin-bottom:6px}
+.li-hdr span{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.li-row{margin-bottom:6px}
+.total-section{padding-top:12px;border-top:1px solid var(--border);margin-top:6px}
+.total-row{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:3px 0}
+.total-label{font-size:12px;color:var(--text2);min-width:80px;text-align:right}
+.total-val{font-size:13px;font-weight:500;color:var(--text);min-width:80px;text-align:right}
+.grand-total{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.grand-label{font-size:13px;font-weight:600;color:var(--text)}
+
+/* ── CLIENTS ── */
+.client-card{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;cursor:pointer;background:var(--surface);box-shadow:var(--shadow);transition:background .12s,box-shadow .12s}
+.client-card:hover{background:var(--surface2);box-shadow:var(--shadow-md)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--teal-dark);flex-shrink:0;border:1px solid var(--teal-mid)}
+.client-detail-banner{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+
+/* ── QUOTE ── */
+.quote-result{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:12px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px);padding:16px}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:580px;max-width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:var(--shadow-md)}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-hdr h3{font-size:15px;font-weight:600;color:var(--text)}
+.modal-body{flex:1;overflow-y:auto;padding:16px 20px}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+
+/* ── BANNERS ── */
+.banner{border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.5}
+.banner-success{background:var(--teal-light);border:1px solid var(--teal-mid);color:var(--teal-dark)}
+.banner-error{background:var(--danger-bg);border:1px solid var(--danger-bdr);color:var(--danger)}
+.banner i{font-size:16px;flex-shrink:0;margin-top:1px}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:44px 20px;color:var(--text3)}
+.empty i{font-size:36px;margin-bottom:12px;display:block;opacity:.5}
+.empty p{font-size:13px}
+
+/* ── WO ID ── */
+.wo-id{font-family:var(--mono);font-size:11px;color:var(--text3);font-weight:500}
+
+/* ── INLINE FORM TOGGLE ── */
+.inline-form{display:none;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.inline-form.open{display:block}
+
+/* ── HIDDEN ── */
+.hidden{display:none!important}
+
+/* ── INSTALL TOAST ── */
+#install-toast{
+  position:fixed;bottom:calc(20px + var(--safe-bottom));right:20px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow-md);z-index:300;
+  max-width:300px;display:flex;flex-direction:column;gap:10px;
+  font-size:13px;color:var(--text);
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+#install-toast strong{font-weight:600;font-size:14px}
+#install-toast p{color:var(--text2);font-size:12px;line-height:1.4}
+#install-toast .toast-btns{display:flex;gap:8px}
+
+/* ── RESPONSIVE MOBILE ── */
+@media(max-width:700px){
+  :root{--sidebar-w:0px}
+  .sidebar{position:fixed;left:-220px;top:0;bottom:0;width:220px;z-index:150;transition:left .25s ease;box-shadow:none}
+  .sidebar.open{left:0;box-shadow:var(--shadow-md)}
+  .mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:140}
+  .mobile-overlay.show{display:block}
+  .topbar{padding:0 14px}
+  .menu-btn{display:inline-flex}
+  .content{padding:12px 14px;padding-bottom:calc(12px + var(--safe-bottom))}
+  .metric-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .form-row.three{grid-template-columns:1fr 1fr}
+  .li-hdr,.li-row{grid-template-columns:1fr 60px 72px 72px 28px}
+  .card{padding:13px 14px}
+}
+@media(min-width:701px){.menu-btn{display:none!important}.mobile-overlay{display:none!important}}
+</style>
+</head>
+<body>
+<input type="file" id="xlsx-input" accept=".xlsx,.xls" style="display:none" onchange="handleXlsxFile(this)">
+<div id="mobile-overlay" class="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar" aria-label="Navigation">
+    <div class="sb-brand">
+      <div class="sb-brand-icon"><i class="ti ti-printer" aria-hidden="true"></i></div>
+      <div class="sb-brand-text"><h1>PrintFlow</h1><p>Shop Management</p></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-label">Orders</div>
+      <div class="nav-item active" onclick="showView('orders');closeMobileMenu()" id="nav-orders"><i class="ti ti-clipboard-list" aria-hidden="true"></i>Work orders</div>
+      <div class="nav-item" onclick="showView('new-order');closeMobileMenu()" id="nav-new-order"><i class="ti ti-plus" aria-hidden="true"></i>New order</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-label">Tools</div>
+      <div class="nav-item" onclick="showView('quote');closeMobileMenu()" id="nav-quote"><i class="ti ti-calculator" aria-hidden="true"></i>Quote builder</div>
+      <div class="nav-item" onclick="showView('clients');closeMobileMenu()" id="nav-clients"><i class="ti ti-users" aria-hidden="true"></i>Client history</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-label">Catalog</div>
+      <div class="nav-item" onclick="showView('materials');closeMobileMenu()" id="nav-materials"><i class="ti ti-box" aria-hidden="true"></i>Materials</div>
+      <div class="nav-item" onclick="showView('pricing');closeMobileMenu()" id="nav-pricing"><i class="ti ti-tag" aria-hidden="true"></i>Pricing rules</div>
+    </div>
+    <div style="flex:1"></div>
+    <div id="sb-install-area" style="padding:12px;display:none">
+      <div class="sb-install-banner">
+        <strong><i class="ti ti-device-mobile" style="font-size:13px;vertical-align:-2px" aria-hidden="true"></i> Install app</strong>
+        <p style="font-size:11px;line-height:1.4;margin-top:2px">Add PrintFlow to your home screen for quick access and offline use.</p>
+        <button onclick="triggerInstall()">Install PrintFlow</button>
+      </div>
+    </div>
+    <div style="padding:12px 18px 16px;font-size:10px;color:var(--text3)">PrintFlow v1.0 · Works offline</div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- WORK ORDERS -->
+    <div id="view-orders">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn menu-btn" onclick="openMobileMenu()" aria-label="Open menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+          <h2>Work orders</h2>
+        </div>
+        <button class="btn btn-primary" onclick="showView('new-order')"><i class="ti ti-plus" aria-hidden="true"></i>New order</button>
+      </div>
+      <div class="content">
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-label">Total</div><div class="metric-value" id="stat-total">0</div></div>
+          <div class="metric"><div class="metric-label">In progress</div><div class="metric-value" id="stat-prog">0</div></div>
+          <div class="metric"><div class="metric-label">Completed</div><div class="metric-value" id="stat-done">0</div></div>
+          <div class="metric"><div class="metric-label">Revenue</div><div class="metric-value" id="stat-rev">$0</div></div>
+        </div>
+        <div class="card">
+          <div class="search-bar">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="text" placeholder="Search orders…" id="o-search" oninput="renderOrders()">
+            <select onchange="renderOrders()" id="o-filter" style="width:130px">
+              <option value="">All statuses</option><option>Pending</option><option>In Progress</option><option>Completed</option><option>Cancelled</option>
+            </select>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl"><thead><tr>
+              <th style="width:78px">Order #</th><th style="width:130px">Client</th><th style="width:110px">Job type</th>
+              <th style="width:90px">Due</th><th style="width:80px">Total</th><th style="width:92px">Status</th><th style="width:130px">Actions</th>
+            </tr></thead><tbody id="orders-body"></tbody></table>
+          </div>
+          <div id="orders-empty" class="empty hidden"><i class="ti ti-clipboard" aria-hidden="true"></i><p>No orders yet. <a href="#" onclick="showView('new-order');return false">Create your first one.</a></p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW / EDIT ORDER -->
+    <div id="view-new-order" class="hidden">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn menu-btn" onclick="openMobileMenu()" aria-label="Open menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+          <h2 id="o-form-title">New work order</h2>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="showView('orders')">Cancel</button>
+          <button class="btn" onclick="exportOrderPDF()"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>PDF</button>
+          <button class="btn btn-primary" onclick="saveOrder()"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="sec-title">Client & job details</div>
+          <div class="form-row">
+            <div class="fg"><label>Client name</label><input type="text" id="f-client" placeholder="e.g. Acme Corp" autocomplete="off"></div>
+            <div class="fg"><label>Contact / phone</label><input type="text" id="f-contact" placeholder="e.g. Maria — (787) 555-0100"></div>
+          </div>
+          <div class="form-row three">
+            <div class="fg"><label>Job type</label>
+              <select id="f-jobtype"><option>Business cards</option><option>Flyers</option><option>Banners</option><option>Brochures</option><option>Posters</option><option>Stickers</option><option>T-shirt transfer</option><option>Signage</option><option>Custom</option></select>
+            </div>
+            <div class="fg"><label>Due date</label><input type="date" id="f-duedate"></div>
+            <div class="fg"><label>Status</label>
+              <select id="f-status"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select>
+            </div>
+          </div>
+          <div class="fg"><label>Notes / special instructions</label><textarea id="f-notes" placeholder="Colors, finishing, file specs, delivery…"></textarea></div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Line items</div>
+          <div class="li-hdr"><span>Description</span><span>Qty</span><span>Unit $</span><span>Subtotal</span><span></span></div>
+          <div id="li-container"></div>
+          <button class="btn btn-sm" onclick="addLI()" style="margin-top:4px"><i class="ti ti-plus" aria-hidden="true"></i>Add item</button>
+          <div class="total-section">
+            <div class="total-row"><span class="total-label">Subtotal</span><span class="total-val" id="f-sub">$0.00</span></div>
+            <div class="total-row"><span class="total-label">Tax (11.5%)</span><span class="total-val" id="f-tax">$0.00</span></div>
+            <div class="total-row" style="margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">
+              <span class="grand-label">Total</span><span class="grand-total" id="f-total">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUOTE BUILDER -->
+    <div id="view-quote" class="hidden">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn menu-btn" onclick="openMobileMenu()" aria-label="Open menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+          <h2>Quote builder</h2>
+        </div>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="sec-title">Build a quote from pricing rules</div>
+          <div class="form-row three">
+            <div class="fg"><label>Client name</label><input type="text" id="q-client" placeholder="Client name"></div>
+            <div class="fg"><label>Job type</label>
+              <select id="q-jobtype" onchange="filterQuoteRules()">
+                <option value="">— select type —</option>
+                <option>Business cards</option><option>Flyers</option><option>Banners</option><option>Brochures</option><option>Posters</option><option>Stickers</option><option>T-shirt transfer</option><option>Signage</option><option>Custom</option>
+              </select>
+            </div>
+            <div class="fg"><label>Quantity</label><input type="number" id="q-qty" placeholder="e.g. 500" min="1" oninput="calcQuote()"></div>
+          </div>
+          <div class="fg" style="margin-bottom:12px"><label>Pricing rule</label><select id="q-rule" onchange="calcQuote()"><option value="">— select a rule —</option></select></div>
+          <div id="q-no-rules" class="hidden banner banner-error"><i class="ti ti-info-circle" aria-hidden="true"></i><span>No pricing rules for this job type. <a href="#" onclick="showView('pricing');return false">Add one →</a></span></div>
+          <div id="q-result" class="hidden">
+            <div class="quote-result">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+                <div><div style="font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">Base price</div><div style="font-size:16px;font-weight:600;color:var(--text)" id="q-base-out">$0.00</div></div>
+                <div><div style="font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">Markup</div><div style="font-size:16px;font-weight:600;color:var(--text)" id="q-markup-out">$0.00</div></div>
+                <div><div style="font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">Tax (11.5%)</div><div style="font-size:16px;font-weight:600;color:var(--text)" id="q-tax-out">$0.00</div></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:12px;flex-wrap:wrap;gap:10px">
+                <div><div style="font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.04em">Grand total</div><div style="font-size:26px;font-weight:700;color:var(--text);letter-spacing:-.02em" id="q-grand">$0.00</div></div>
+                <div class="actions">
+                  <button class="btn" onclick="exportQuotePDF()"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>PDF</button>
+                  <button class="btn btn-primary" onclick="quoteToOrder()"><i class="ti ti-arrow-right" aria-hidden="true"></i>Create order</button>
+                </div>
+              </div>
+              <div style="margin-top:8px;font-size:11px;color:var(--text3)" id="q-rule-notes"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">All pricing rules</div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:160px">Rule</th><th style="width:112px">Job type</th><th style="width:70px">Base</th><th style="width:72px">Per unit</th><th style="width:60px">Min qty</th><th style="width:62px">Markup</th>
+          </tr></thead><tbody id="q-rules-body"></tbody></table></div>
+          <div id="q-rules-empty" class="empty hidden"><i class="ti ti-tag" aria-hidden="true"></i><p>No pricing rules. <a href="#" onclick="showView('pricing');return false">Add rules →</a></p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENT HISTORY -->
+    <div id="view-clients" class="hidden">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn menu-btn" onclick="openMobileMenu()" aria-label="Open menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+          <h2>Client history</h2>
+        </div>
+      </div>
+      <div class="content">
+        <div class="search-bar"><i class="ti ti-search" aria-hidden="true"></i><input type="text" placeholder="Search clients…" id="cl-search" oninput="renderClients()"></div>
+        <div id="clients-list"></div>
+        <div id="clients-empty" class="empty hidden"><i class="ti ti-users" aria-hidden="true"></i><p>No clients yet. Orders appear here automatically.</p></div>
+        <div id="client-detail-panel" class="hidden">
+          <div class="client-detail-banner">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+              <div class="avatar" id="cd-avatar">AB</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:16px;font-weight:600;color:var(--text)" id="cd-name">Client</div>
+                <div style="font-size:12px;color:var(--text2)" id="cd-contact"></div>
+              </div>
+              <div style="display:flex;gap:20px;flex-wrap:wrap">
+                <div><div style="font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase">Orders</div><div style="font-size:20px;font-weight:700;color:var(--text)" id="cd-count">0</div></div>
+                <div><div style="font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase">Total spent</div><div style="font-size:20px;font-weight:700;color:var(--text)" id="cd-spent">$0</div></div>
+                <div><div style="font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase">Last order</div><div style="font-size:14px;font-weight:500;color:var(--text);margin-top:3px" id="cd-last">—</div></div>
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="closeClientDetail()"><i class="ti ti-arrow-left" aria-hidden="true"></i>All clients</button>
+          </div>
+          <div class="card">
+            <div class="sec-title">Order history</div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr>
+              <th style="width:78px">Order #</th><th style="width:112px">Job type</th><th style="width:90px">Date</th><th style="width:80px">Total</th><th style="width:92px">Status</th><th style="width:100px">Actions</th>
+            </tr></thead><tbody id="cd-orders-body"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATERIALS -->
+    <div id="view-materials" class="hidden">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn menu-btn" onclick="openMobileMenu()" aria-label="Open menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+          <h2>Materials</h2>
+        </div>
+        <div class="actions">
+          <button class="btn btn-excel" onclick="triggerImport('materials')"><i class="ti ti-file-upload" aria-hidden="true"></i>Import Excel</button>
+          <button class="btn btn-excel" onclick="exportMatsExcel()"><i class="ti ti-file-download" aria-hidden="true"></i>Export</button>
+          <button class="btn btn-primary" onclick="toggleMatForm()"><i class="ti ti-plus" aria-hidden="true"></i>Add</button>
+        </div>
+      </div>
+      <div class="content">
+        <div id="mat-banner" class="hidden"></div>
+        <div class="inline-form" id="mat-form">
+          <div class="sec-title" id="mat-form-title">New material</div>
+          <div class="form-row three">
+            <div class="fg"><label>Name</label><input type="text" id="m-name" placeholder="e.g. Glossy paper 130g"></div>
+            <div class="fg"><label>Category</label><select id="m-cat"><option>Paper & stock</option><option>Ink & toner</option><option>Vinyl & substrate</option><option>Finishing</option><option>Packaging</option><option>Other</option></select></div>
+            <div class="fg"><label>Unit</label><select id="m-unit"><option>sheet</option><option>sqft</option><option>meter</option><option>kg</option><option>liter</option><option>piece</option><option>roll</option></select></div>
+          </div>
+          <div class="form-row three">
+            <div class="fg"><label>Cost per unit ($)</label><input type="number" id="m-cost" placeholder="0.000" step="0.001" min="0"></div>
+            <div class="fg"><label>Stock qty</label><input type="number" id="m-stock" placeholder="0" min="0"></div>
+            <div class="fg"><label>Reorder level</label><input type="number" id="m-reorder" placeholder="0" min="0"></div>
+          </div>
+          <div class="actions"><button class="btn" onclick="closeMatForm()">Cancel</button><button class="btn btn-primary" onclick="saveMat()"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save</button></div>
+        </div>
+        <div class="card">
+          <div class="search-bar">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="text" placeholder="Search materials…" id="m-search" oninput="renderMats()">
+            <select id="m-cat-filter" onchange="renderMats()" style="width:148px">
+              <option value="">All categories</option><option>Paper & stock</option><option>Ink & toner</option><option>Vinyl & substrate</option><option>Finishing</option><option>Packaging</option><option>Other</option>
+            </select>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:158px">Name</th><th style="width:110px">Category</th><th style="width:56px">Unit</th><th style="width:70px">Cost</th><th style="width:58px">Stock</th><th style="width:68px">Status</th><th style="width:86px">Actions</th>
+          </tr></thead><tbody id="mats-body"></tbody></table></div>
+          <div id="mats-empty" class="empty hidden"><i class="ti ti-box" aria-hidden="true"></i><p>No materials yet.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING -->
+    <div id="view-pricing" class="hidden">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn menu-btn" onclick="openMobileMenu()" aria-label="Open menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+          <h2>Pricing rules</h2>
+        </div>
+        <div class="actions">
+          <button class="btn btn-excel" onclick="triggerImport('pricing')"><i class="ti ti-file-upload" aria-hidden="true"></i>Import Excel</button>
+          <button class="btn btn-excel" onclick="exportPricingExcel()"><i class="ti ti-file-download" aria-hidden="true"></i>Export</button>
+          <button class="btn btn-primary" onclick="togglePForm()"><i class="ti ti-plus" aria-hidden="true"></i>Add rule</button>
+        </div>
+      </div>
+      <div class="content">
+        <div id="pricing-banner" class="hidden"></div>
+        <div class="inline-form" id="p-form">
+          <div class="sec-title">New pricing rule</div>
+          <div class="form-row three">
+            <div class="fg"><label>Rule name</label><input type="text" id="p-name" placeholder="e.g. Business cards 500"></div>
+            <div class="fg"><label>Job type</label><select id="p-jobtype"><option>Business cards</option><option>Flyers</option><option>Banners</option><option>Brochures</option><option>Posters</option><option>Stickers</option><option>T-shirt transfer</option><option>Signage</option><option>Custom</option></select></div>
+            <div class="fg"><label>Base price ($)</label><input type="number" id="p-base" placeholder="0.00" step="0.01" min="0"></div>
+          </div>
+          <div class="form-row three">
+            <div class="fg"><label>Price per unit ($)</label><input type="number" id="p-pu" placeholder="0.000" step="0.001" min="0"></div>
+            <div class="fg"><label>Min quantity</label><input type="number" id="p-min" placeholder="1" min="1"></div>
+            <div class="fg"><label>Markup %</label><input type="number" id="p-mu" placeholder="30" min="0"></div>
+          </div>
+          <div class="fg" style="margin-bottom:12px"><label>Notes</label><input type="text" id="p-notes" placeholder="Conditions or notes"></div>
+          <div class="actions"><button class="btn" onclick="closePForm()">Cancel</button><button class="btn btn-primary" onclick="saveP()"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save rule</button></div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:150px">Rule</th><th style="width:110px">Job type</th><th style="width:70px">Base</th><th style="width:70px">Per unit</th><th style="width:60px">Min qty</th><th style="width:60px">Markup</th><th style="width:106px">Actions</th>
+          </tr></thead><tbody id="p-body"></tbody></table></div>
+          <div id="p-empty" class="empty hidden"><i class="ti ti-tag" aria-hidden="true"></i><p>No pricing rules yet.</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- IMPORT MODAL -->
+<div id="import-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modal-title">Import from Excel</h3>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-confirm-btn" onclick="confirmImport()"><i class="ti ti-check" aria-hidden="true"></i>Import all</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL TOAST (shown when browser offers install) -->
+<div id="install-toast" class="hidden">
+  <strong><i class="ti ti-device-mobile-down" style="font-size:16px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>Install PrintFlow</strong>
+  <p>Add to your home screen for quick access and full offline use.</p>
+  <div class="toast-btns">
+    <button class="btn" onclick="document.getElementById('install-toast').classList.add('hidden')" style="flex:1">Not now</button>
+    <button class="btn btn-primary" onclick="triggerInstall()" style="flex:2"><i class="ti ti-download" aria-hidden="true"></i>Install</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ── CONSTANTS ────────────────────────────────────────────────────────────────
+const TAX = 0.115;
+const DB_ORDERS  = 'pf_orders';
+const DB_MATS    = 'pf_mats';
+const DB_PRICING = 'pf_pricing';
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let orders=[], materials=[], pricing=[];
+let editOId=null, editMId=null, editPId=null;
+let lineItems=[];
+let pendingImport=null;
+let deferredInstallPrompt=null;
+
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+function dbGet(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):[]}catch{return[]}}
+function dbSet(k,d){try{localStorage.setItem(k,JSON.stringify(d))}catch(e){console.error('Storage error:',e)}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+// ── FORMATTING ───────────────────────────────────────────────────────────────
+function fmt(n){return'$'+Number(n).toFixed(2)}
+function fmtK(n){return'$'+Number(n).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+function init(){
+  orders   = dbGet(DB_ORDERS);
+  materials= dbGet(DB_MATS);
+  pricing  = dbGet(DB_PRICING);
+  renderOrders(); renderMats(); renderP(); renderQuoteRulesTable(); updateStats();
+}
+
+// ── SERVICE WORKER ───────────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW:',err));
+  });
+}
+
+// ── PWA INSTALL ───────────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('install-toast').classList.remove('hidden');
+  document.getElementById('sb-install-area').style.display='block';
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install-toast').classList.add('hidden');
+  document.getElementById('sb-install-area').style.display='none';
+  deferredInstallPrompt=null;
+});
+function triggerInstall(){
+  if(!deferredInstallPrompt)return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.then(()=>{
+    deferredInstallPrompt=null;
+    document.getElementById('install-toast').classList.add('hidden');
+    document.getElementById('sb-install-area').style.display='none';
+  });
+}
+
+// ── MOBILE MENU ───────────────────────────────────────────────────────────────
+function openMobileMenu(){
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('mobile-overlay').classList.add('show');
+}
+function closeMobileMenu(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('mobile-overlay').classList.remove('show');
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+const VIEWS=['orders','new-order','quote','clients','materials','pricing'];
+function showView(v){
+  VIEWS.forEach(id=>{
+    document.getElementById('view-'+id)?.classList.add('hidden');
+    document.getElementById('nav-'+id)?.classList.remove('active');
+  });
+  document.getElementById('view-'+v)?.classList.remove('hidden');
+  document.getElementById('nav-'+v)?.classList.add('active');
+  if(v==='new-order'&&!editOId) resetOForm();
+  if(v==='orders'){renderOrders();updateStats();}
+  if(v==='materials') renderMats();
+  if(v==='pricing') renderP();
+  if(v==='quote'){renderQuoteRulesTable();filterQuoteRules();}
+  if(v==='clients'){renderClients();closeClientDetail();}
+  window.scrollTo?.(0,0);
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function updateStats(){
+  document.getElementById('stat-total').textContent=orders.length;
+  document.getElementById('stat-prog').textContent=orders.filter(o=>o.status==='In Progress').length;
+  document.getElementById('stat-done').textContent=orders.filter(o=>o.status==='Completed').length;
+  const rev=orders.filter(o=>o.status==='Completed').reduce((s,o)=>s+(+o.total),0);
+  document.getElementById('stat-rev').textContent=fmtK(rev);
+}
+
+function sBadge(s){
+  const m={'Pending':'badge-amber','In Progress':'badge-blue','Completed':'badge-green','Cancelled':'badge-red'};
+  return`<span class="badge ${m[s]||'badge-amber'}">${s}</span>`;
+}
+
+// ── ORDERS ────────────────────────────────────────────────────────────────────
+function renderOrders(){
+  const q=document.getElementById('o-search').value.toLowerCase();
+  const f=document.getElementById('o-filter').value;
+  let list=orders.filter(o=>(!q||o.client.toLowerCase().includes(q)||o.jobtype.toLowerCase().includes(q)||o.id.includes(q))&&(!f||o.status===f)).sort((a,b)=>b.created-a.created);
+  const body=document.getElementById('orders-body');
+  const empty=document.getElementById('orders-empty');
+  if(!list.length){body.innerHTML='';empty.classList.remove('hidden');return}
+  empty.classList.add('hidden');
+  body.innerHTML=list.map(o=>`<tr>
+    <td><span class="wo-id">#${o.id.toUpperCase().slice(-6)}</span></td>
+    <td style="font-weight:500">${o.client}</td><td>${o.jobtype}</td><td>${o.duedate||'—'}</td>
+    <td style="font-weight:600">${fmt(o.total)}</td><td>${sBadge(o.status)}</td>
+    <td><div class="actions">
+      <button class="icon-btn" onclick="editO('${o.id}')" aria-label="Edit order"><i class="ti ti-edit" aria-hidden="true"></i></button>
+      <button class="icon-btn" onclick="pdfOrder('${o.id}')" aria-label="Download PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></button>
+      <button class="icon-btn danger" onclick="delO('${o.id}')" aria-label="Delete order"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function resetOForm(){
+  editOId=null;
+  document.getElementById('o-form-title').textContent='New work order';
+  ['f-client','f-contact','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-jobtype').value='Business cards';
+  document.getElementById('f-status').value='Pending';
+  document.getElementById('f-duedate').value='';
+  lineItems=[{id:uid(),desc:'',qty:1,price:0}];
+  renderLIs();
+}
+
+function editO(id){
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  editOId=id;
+  document.getElementById('o-form-title').textContent='Edit work order';
+  document.getElementById('f-client').value=o.client;
+  document.getElementById('f-contact').value=o.contact||'';
+  document.getElementById('f-jobtype').value=o.jobtype;
+  document.getElementById('f-status').value=o.status;
+  document.getElementById('f-duedate').value=o.duedate||'';
+  document.getElementById('f-notes').value=o.notes||'';
+  lineItems=o.lineItems?JSON.parse(JSON.stringify(o.lineItems)):[{id:uid(),desc:'',qty:1,price:0}];
+  renderLIs();showView('new-order');
+}
+
+function delO(id){
+  if(!confirm('Delete this work order?'))return;
+  orders=orders.filter(o=>o.id!==id);
+  dbSet(DB_ORDERS,orders);renderOrders();updateStats();
+}
+
+// ── LINE ITEMS ────────────────────────────────────────────────────────────────
+function addLI(){lineItems.push({id:uid(),desc:'',qty:1,price:0});renderLIs()}
+function removeLI(id){lineItems=lineItems.filter(i=>i.id!==id);renderLIs()}
+function renderLIs(){
+  document.getElementById('li-container').innerHTML=lineItems.map(item=>`
+    <div class="li-row" id="li-${item.id}">
+      <input type="text" value="${item.desc.replace(/"/g,'&quot;')}" placeholder="Description" oninput="updLI('${item.id}','desc',this.value)">
+      <input type="number" value="${item.qty}" min="1" step="1" oninput="updLI('${item.id}','qty',+this.value)">
+      <input type="number" value="${item.price}" min="0" step="0.01" oninput="updLI('${item.id}','price',+this.value)">
+      <input type="text" value="${fmt(item.qty*item.price)}" readonly style="color:var(--text2)">
+      <button class="icon-btn danger" onclick="removeLI('${item.id}')" aria-label="Remove item"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`).join('');
+  updTotals();
+}
+function updLI(id,field,val){
+  const item=lineItems.find(i=>i.id===id);
+  if(item){
+    item[field]=val;
+    const row=document.getElementById('li-'+id);
+    if(row){const ins=row.querySelectorAll('input');ins[3].value=fmt((+ins[1].value)*(+ins[2].value));}
+    updTotals();
+  }
+}
+function calcSub(){return lineItems.reduce((s,i)=>s+(+i.qty*(+i.price)),0)}
+function updTotals(){
+  const sub=calcSub();const tax=sub*TAX;
+  document.getElementById('f-sub').textContent=fmt(sub);
+  document.getElementById('f-tax').textContent=fmt(tax);
+  document.getElementById('f-total').textContent=fmt(sub+tax);
+}
+
+function saveOrder(){
+  const client=document.getElementById('f-client').value.trim();
+  if(!client){alert('Please enter a client name.');return}
+  const sub=calcSub();const total=sub+sub*TAX;
+  const o={
+    id:editOId||uid(),client,
+    contact:document.getElementById('f-contact').value.trim(),
+    jobtype:document.getElementById('f-jobtype').value,
+    status:document.getElementById('f-status').value,
+    duedate:document.getElementById('f-duedate').value,
+    notes:document.getElementById('f-notes').value.trim(),
+    lineItems:JSON.parse(JSON.stringify(lineItems)),
+    subtotal:sub,total,
+    created:editOId?(orders.find(x=>x.id===editOId)||{}).created||Date.now():Date.now()
+  };
+  orders=editOId?orders.map(x=>x.id===editOId?o:x):[o,...orders];
+  dbSet(DB_ORDERS,orders);editOId=null;showView('orders');
+}
+
+// ── MATERIALS CRUD ────────────────────────────────────────────────────────────
+function renderMats(){
+  const q=document.getElementById('m-search').value.toLowerCase();
+  const cat=document.getElementById('m-cat-filter').value;
+  const list=materials.filter(m=>(!q||m.name.toLowerCase().includes(q))&&(!cat||m.category===cat));
+  const body=document.getElementById('mats-body');
+  const empty=document.getElementById('mats-empty');
+  if(!list.length){body.innerHTML='';empty.classList.remove('hidden');return}
+  empty.classList.add('hidden');
+  body.innerHTML=list.map(m=>`<tr>
+    <td style="font-weight:500">${m.name}</td><td>${m.category}</td><td>${m.unit}</td>
+    <td>$${Number(m.cost).toFixed(3)}</td><td>${m.stock}</td>
+    <td>${+m.stock<=+m.reorder?'<span class="badge badge-red">Reorder</span>':'<span class="badge badge-teal">OK</span>'}</td>
+    <td><div class="actions">
+      <button class="icon-btn" onclick="openMatForm('${m.id}')" aria-label="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+      <button class="icon-btn danger" onclick="delMat('${m.id}')" aria-label="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+function toggleMatForm(){document.getElementById('mat-form').classList.toggle('open');}
+function openMatForm(id){
+  editMId=id||null;
+  document.getElementById('mat-form-title').textContent=id?'Edit material':'New material';
+  if(id){const m=materials.find(x=>x.id===id);document.getElementById('m-name').value=m.name;document.getElementById('m-cat').value=m.category;document.getElementById('m-unit').value=m.unit;document.getElementById('m-cost').value=m.cost;document.getElementById('m-stock').value=m.stock;document.getElementById('m-reorder').value=m.reorder;}
+  else{['m-name','m-cost','m-stock','m-reorder'].forEach(id=>document.getElementById(id).value='');}
+  document.getElementById('mat-form').classList.add('open');
+  document.getElementById('m-name').focus();
+}
+function closeMatForm(){document.getElementById('mat-form').classList.remove('open');editMId=null;}
+function saveMat(){
+  const name=document.getElementById('m-name').value.trim();if(!name){alert('Enter a name.');return}
+  const m={id:editMId||uid(),name,category:document.getElementById('m-cat').value,unit:document.getElementById('m-unit').value,cost:+document.getElementById('m-cost').value||0,stock:+document.getElementById('m-stock').value||0,reorder:+document.getElementById('m-reorder').value||0};
+  materials=editMId?materials.map(x=>x.id===editMId?m:x):[m,...materials];
+  dbSet(DB_MATS,materials);editMId=null;closeMatForm();renderMats();
+}
+function delMat(id){if(!confirm('Delete this material?'))return;materials=materials.filter(m=>m.id!==id);dbSet(DB_MATS,materials);renderMats();}
+
+// ── PRICING CRUD ─────────────────────────────────────────────────────────────
+function renderP(){
+  const body=document.getElementById('p-body');
+  const empty=document.getElementById('p-empty');
+  if(!pricing.length){body.innerHTML='';empty.classList.remove('hidden');return}
+  empty.classList.add('hidden');
+  body.innerHTML=pricing.map(p=>`<tr>
+    <td style="font-weight:500">${p.name}</td><td>${p.jobtype}</td>
+    <td>${fmt(p.base)}</td><td>$${Number(p.perunit).toFixed(3)}</td>
+    <td>${p.minqty||1}</td><td>${p.markup||0}%</td>
+    <td><div class="actions">
+      <button class="icon-btn" onclick="openPForm('${p.id}')" aria-label="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+      <button class="icon-btn danger" onclick="delP('${p.id}')" aria-label="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+function togglePForm(){document.getElementById('p-form').classList.toggle('open');}
+function openPForm(id){
+  editPId=id||null;
+  if(id){const p=pricing.find(x=>x.id===id);document.getElementById('p-name').value=p.name;document.getElementById('p-jobtype').value=p.jobtype;document.getElementById('p-base').value=p.base;document.getElementById('p-pu').value=p.perunit;document.getElementById('p-min').value=p.minqty||1;document.getElementById('p-mu').value=p.markup||0;document.getElementById('p-notes').value=p.notes||'';}
+  else{['p-name','p-base','p-pu','p-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('p-min').value=1;document.getElementById('p-mu').value=30;}
+  document.getElementById('p-form').classList.add('open');
+  document.getElementById('p-name').focus();
+}
+function closePForm(){document.getElementById('p-form').classList.remove('open');editPId=null;}
+function saveP(){
+  const name=document.getElementById('p-name').value.trim();if(!name){alert('Enter a rule name.');return}
+  const p={id:editPId||uid(),name,jobtype:document.getElementById('p-jobtype').value,base:+document.getElementById('p-base').value||0,perunit:+document.getElementById('p-pu').value||0,minqty:+document.getElementById('p-min').value||1,markup:+document.getElementById('p-mu').value||0,notes:document.getElementById('p-notes').value.trim()};
+  pricing=editPId?pricing.map(x=>x.id===editPId?p:x):[p,...pricing];
+  dbSet(DB_PRICING,pricing);editPId=null;closePForm();renderP();renderQuoteRulesTable();
+}
+function delP(id){if(!confirm('Delete this rule?'))return;pricing=pricing.filter(p=>p.id!==id);dbSet(DB_PRICING,pricing);renderP();renderQuoteRulesTable();}
+
+// ── QUOTE BUILDER ─────────────────────────────────────────────────────────────
+function filterQuoteRules(){
+  const jt=document.getElementById('q-jobtype').value;
+  const sel=document.getElementById('q-rule');
+  sel.innerHTML='<option value="">— select a rule —</option>';
+  const matches=pricing.filter(p=>!jt||p.jobtype===jt);
+  matches.forEach(p=>{const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name;sel.appendChild(opt);});
+  document.getElementById('q-no-rules').classList.toggle('hidden',matches.length>0||!jt);
+  calcQuote();
+}
+function calcQuote(){
+  const ruleId=document.getElementById('q-rule').value;
+  const qty=+document.getElementById('q-qty').value||0;
+  const rule=pricing.find(p=>p.id===ruleId);
+  const res=document.getElementById('q-result');
+  if(!rule||!qty){res.classList.add('hidden');return}
+  const base=(+rule.base)+(+rule.perunit)*qty;
+  const markup=base*(+(rule.markup||0)/100);
+  const subtotal=base+markup;const tax=subtotal*TAX;const grand=subtotal+tax;
+  document.getElementById('q-base-out').textContent=fmt(base);
+  document.getElementById('q-markup-out').textContent=fmt(markup);
+  document.getElementById('q-tax-out').textContent=fmt(tax);
+  document.getElementById('q-grand').textContent=fmt(grand);
+  document.getElementById('q-rule-notes').textContent=rule.notes?'Note: '+rule.notes:'';
+  res.classList.remove('hidden');
+}
+function quoteToOrder(){
+  const client=document.getElementById('q-client').value.trim();
+  const jt=document.getElementById('q-jobtype').value;
+  const qty=document.getElementById('q-qty').value;
+  const rule=pricing.find(p=>p.id===document.getElementById('q-rule').value);
+  if(!rule)return;
+  const base=(+rule.base)+(+rule.perunit)*qty;
+  const markup=base*(+(rule.markup||0)/100);
+  const price=Number(((base+markup)/Math.max(1,+qty)).toFixed(3));
+  editOId=null;
+  document.getElementById('o-form-title').textContent='New work order (from quote)';
+  document.getElementById('f-client').value=client;
+  document.getElementById('f-contact').value='';
+  document.getElementById('f-jobtype').value=jt;
+  document.getElementById('f-status').value='Pending';
+  document.getElementById('f-duedate').value='';
+  document.getElementById('f-notes').value='Quoted: '+rule.name;
+  lineItems=[{id:uid(),desc:jt+' × '+qty+' ('+rule.name+')',qty:+qty,price}];
+  renderLIs();showView('new-order');
+}
+function renderQuoteRulesTable(){
+  const body=document.getElementById('q-rules-body');
+  const empty=document.getElementById('q-rules-empty');
+  if(!pricing.length){body.innerHTML='';empty.classList.remove('hidden');return}
+  empty.classList.add('hidden');
+  body.innerHTML=pricing.map(p=>`<tr><td style="font-weight:500">${p.name}</td><td>${p.jobtype}</td><td>${fmt(p.base)}</td><td>$${Number(p.perunit).toFixed(3)}</td><td>${p.minqty||1}</td><td>${p.markup||0}%</td></tr>`).join('');
+}
+
+// ── CLIENTS ───────────────────────────────────────────────────────────────────
+function renderClients(){
+  const q=document.getElementById('cl-search').value.toLowerCase();
+  const clientMap={};
+  orders.forEach(o=>{const k=o.client.trim().toLowerCase();if(!clientMap[k])clientMap[k]={name:o.client,contact:o.contact||'',orders:[]};clientMap[k].orders.push(o);});
+  let clients=Object.values(clientMap).filter(c=>!q||c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  const list=document.getElementById('clients-list');
+  const empty=document.getElementById('clients-empty');
+  if(!clients.length){list.innerHTML='';empty.classList.remove('hidden');return}
+  empty.classList.add('hidden');
+  list.innerHTML=clients.map(c=>{
+    const total=c.orders.reduce((s,o)=>s+(+o.total),0);
+    const initials=c.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return`<div class="client-card" onclick="openClientDetail('${encodeURIComponent(c.name)}')">
+      <div class="avatar">${initials}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500;color:var(--text)">${c.name}</div><div style="font-size:11px;color:var(--text2)">${c.contact||'No contact info'}</div></div>
+      <div style="text-align:right;flex-shrink:0"><div style="font-size:13px;font-weight:600">${fmtK(total)}</div><div style="font-size:10px;color:var(--text3)">${c.orders.length} order${c.orders.length!==1?'s':''}</div></div>
+      <i class="ti ti-chevron-right" style="color:var(--text3);font-size:15px" aria-hidden="true"></i>
+    </div>`;
+  }).join('');
+}
+function openClientDetail(encodedName){
+  const name=decodeURIComponent(encodedName);
+  const clientOrders=orders.filter(o=>o.client.trim().toLowerCase()===name.trim().toLowerCase()).sort((a,b)=>b.created-a.created);
+  const total=clientOrders.reduce((s,o)=>s+(+o.total),0);
+  const last=clientOrders[0];
+  const initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('cd-avatar').textContent=initials;
+  document.getElementById('cd-name').textContent=name;
+  document.getElementById('cd-contact').textContent=(last&&last.contact)||'No contact info';
+  document.getElementById('cd-count').textContent=clientOrders.length;
+  document.getElementById('cd-spent').textContent=fmtK(total);
+  document.getElementById('cd-last').textContent=last?new Date(last.created).toLocaleDateString():'—';
+  document.getElementById('cd-orders-body').innerHTML=clientOrders.map(o=>`<tr>
+    <td><span class="wo-id">#${o.id.toUpperCase().slice(-6)}</span></td>
+    <td>${o.jobtype}</td><td>${new Date(o.created).toLocaleDateString()}</td>
+    <td style="font-weight:600">${fmt(o.total)}</td><td>${sBadge(o.status)}</td>
+    <td><div class="actions">
+      <button class="icon-btn" onclick="editO('${o.id}')" aria-label="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+      <button class="icon-btn" onclick="pdfOrder('${o.id}')" aria-label="PDF"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></button>
+    </div></td>
+  </tr>`).join('');
+  document.getElementById('clients-list').classList.add('hidden');
+  document.getElementById('clients-empty').classList.add('hidden');
+  document.getElementById('client-detail-panel').classList.remove('hidden');
+}
+function closeClientDetail(){
+  document.getElementById('client-detail-panel').classList.add('hidden');
+  document.getElementById('clients-list').classList.remove('hidden');
+}
+
+// ── PDF ───────────────────────────────────────────────────────────────────────
+function buildOrderPDF(o){
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});
+  const W=612,M=50;let y=M;
+  doc.setFillColor(29,158,117);doc.rect(0,0,W,52,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(17);doc.setFont('helvetica','bold');doc.text('PrintFlow',M,32);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('Work Order',M,44);
+  doc.text('#'+o.id.toUpperCase().slice(-6),W-M,28,{align:'right'});
+  doc.text(new Date(o.created).toLocaleDateString(),W-M,40,{align:'right'});
+  y=70;doc.setTextColor(20,20,20);doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text(o.client,M,y);y+=15;
+  if(o.contact){doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(100,100,100);doc.text(o.contact,M,y);y+=12;}
+  doc.setFontSize(9);doc.setTextColor(100,100,100);
+  if(o.duedate){doc.text('Due: '+o.duedate,M,y);y+=11;}
+  doc.text('Job type: '+o.jobtype,M,y);y+=11;
+  const sc={'Pending':[186,117,11],'In Progress':[24,95,165],'Completed':[59,109,17],'Cancelled':[163,45,45]};
+  doc.setTextColor(...(sc[o.status]||[100,100,100]));doc.text('Status: '+o.status,M,y);y+=18;
+  if(o.notes){doc.setTextColor(60,60,60);const w=doc.splitTextToSize('Notes: '+o.notes,W-M*2);doc.text(w,M,y);y+=w.length*12+4;}
+  doc.setDrawColor(200,200,200);doc.line(M,y,W-M,y);y+=12;
+  doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(120,120,120);
+  doc.text('DESCRIPTION',M,y);doc.text('QTY',310,y);doc.text('UNIT PRICE',378,y);doc.text('SUBTOTAL',W-M,y,{align:'right'});
+  y+=5;doc.line(M,y,W-M,y);y+=11;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(20,20,20);
+  (o.lineItems||[]).forEach(li=>{
+    const sub=(+li.qty)*(+li.price);
+    doc.text(li.desc||'—',M,y,{maxWidth:240});doc.text(String(li.qty),310,y);doc.text(fmt(li.price),378,y);doc.text(fmt(sub),W-M,y,{align:'right'});y+=15;
+  });
+  doc.setDrawColor(200,200,200);doc.line(M,y,W-M,y);y+=12;
+  doc.setFontSize(9);doc.setTextColor(100,100,100);
+  doc.text('Subtotal:',W-M-95,y);doc.text(fmt(+o.subtotal||0),W-M,y,{align:'right'});y+=12;
+  doc.text('Tax (11.5%):',W-M-95,y);doc.text(fmt((+o.subtotal||0)*TAX),W-M,y,{align:'right'});y+=12;
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(29,158,117);
+  doc.text('TOTAL:',W-M-95,y);doc.text(fmt(o.total),W-M,y,{align:'right'});
+  y+=26;doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(160,160,160);doc.text('Thank you for your business!',W/2,y,{align:'center'});
+  return doc;
+}
+function exportOrderPDF(){
+  const client=document.getElementById('f-client').value.trim();if(!client){alert('Enter client info first.');return}
+  const sub=calcSub();
+  const o={id:editOId||uid(),client,contact:document.getElementById('f-contact').value.trim(),jobtype:document.getElementById('f-jobtype').value,status:document.getElementById('f-status').value,duedate:document.getElementById('f-duedate').value,notes:document.getElementById('f-notes').value.trim(),lineItems:JSON.parse(JSON.stringify(lineItems)),subtotal:sub,total:sub+sub*TAX,created:Date.now()};
+  buildOrderPDF(o).save('workorder-'+client.replace(/\s+/g,'-')+'.pdf');
+}
+function pdfOrder(id){const o=orders.find(x=>x.id===id);if(!o)return;buildOrderPDF(o).save('workorder-'+o.client.replace(/\s+/g,'-')+'.pdf');}
+function exportQuotePDF(){
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});
+  const W=612,M=50;let y=M;
+  const client=document.getElementById('q-client').value.trim()||'Client';
+  const qty=document.getElementById('q-qty').value;
+  const rule=pricing.find(p=>p.id===document.getElementById('q-rule').value);if(!rule)return;
+  const jt=document.getElementById('q-jobtype').value;
+  const base=(+rule.base)+(+rule.perunit)*qty;
+  const markup=base*(+(rule.markup||0)/100);const subtotal=base+markup;const tax=subtotal*TAX;const grand=subtotal+tax;
+  doc.setFillColor(29,158,117);doc.rect(0,0,W,52,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(17);doc.setFont('helvetica','bold');doc.text('PrintFlow',M,32);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('Quote / Estimate',M,44);doc.text(new Date().toLocaleDateString(),W-M,40,{align:'right'});
+  y=70;doc.setTextColor(20,20,20);doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text('Quote for: '+client,M,y);y+=15;
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(100,100,100);doc.text('Job type: '+jt,M,y);y+=11;doc.text('Quantity: '+qty,M,y);y+=11;doc.text('Rule: '+rule.name,M,y);y+=18;
+  doc.setDrawColor(200,200,200);doc.line(M,y,W-M,y);y+=12;
+  doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(120,120,120);doc.text('ITEM',M,y);doc.text('AMOUNT',W-M,y,{align:'right'});y+=5;doc.line(M,y,W-M,y);y+=11;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(20,20,20);
+  doc.text('Base + per-unit ('+qty+' units)',M,y);doc.text(fmt(base),W-M,y,{align:'right'});y+=14;
+  doc.text('Markup ('+rule.markup+'%)',M,y);doc.text(fmt(markup),W-M,y,{align:'right'});y+=14;
+  doc.setDrawColor(200,200,200);doc.line(M,y,W-M,y);y+=12;
+  doc.setFontSize(9);doc.setTextColor(100,100,100);doc.text('Subtotal:',W-M-95,y);doc.text(fmt(subtotal),W-M,y,{align:'right'});y+=12;doc.text('Tax (11.5%):',W-M-95,y);doc.text(fmt(tax),W-M,y,{align:'right'});y+=12;
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(29,158,117);doc.text('TOTAL ESTIMATE:',W-M-95,y);doc.text(fmt(grand),W-M,y,{align:'right'});
+  y+=26;if(rule.notes){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text('* '+rule.notes,M,y);y+=12;}
+  doc.setFontSize(8);doc.setTextColor(160,160,160);doc.text('This is an estimate. Final price may vary.',W/2,y+16,{align:'center'});
+  doc.save('quote-'+client.replace(/\s+/g,'-')+'.pdf');
+}
+
+// ── EXCEL IMPORT ──────────────────────────────────────────────────────────────
+function triggerImport(target){
+  document.getElementById('xlsx-input').setAttribute('data-target',target);
+  document.getElementById('xlsx-input').click();
+}
+function handleXlsxFile(input){
+  const file=input.files[0];if(!file)return;
+  const target=input.getAttribute('data-target');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      if(target==='materials') parseMatsSheet(wb,file.name);
+      else parsePricingSheet(wb,file.name);
+    }catch(err){showBanner(target,'error','Could not read the Excel file. Make sure it uses the PrintFlow template format.');console.error(err);}
+    input.value='';
+  };
+  reader.readAsArrayBuffer(file);
+}
+function sheetToRows(wb,sheetName){
+  const sheet=wb.Sheets[sheetName];if(!sheet)return null;
+  const raw=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+  if(raw.length<4)return[];
+  const headers=raw[2].map(h=>String(h).trim().toLowerCase());
+  const data=[];
+  for(let i=3;i<raw.length;i++){
+    const row=raw[i];
+    if(row.every(c=>c===''||c===null||c===undefined))continue;
+    const obj={};headers.forEach((h,j)=>{obj[h]=row[j]});data.push(obj);
+  }
+  return data;
+}
+function parseMatsSheet(wb,fname){
+  const rows=sheetToRows(wb,'Materials');
+  if(rows===null){showBanner('materials','error','Sheet "Materials" not found.');return}
+  if(!rows.length){showBanner('materials','error','No data rows found.');return}
+  const parsed=rows.map(r=>({id:uid(),name:String(r['name']||r['material name']||'').trim(),category:String(r['category']||'Other').trim(),unit:String(r['unit']||'piece').trim(),cost:parseFloat(r['cost per unit ($)']||r['cost']||0)||0,stock:parseInt(r['stock quantity']||r['stock']||0)||0,reorder:parseInt(r['reorder level']||r['reorder']||0)||0})).filter(r=>r.name);
+  if(!parsed.length){showBanner('materials','error','No valid rows found.');return}
+  pendingImport={type:'materials',data:parsed};showImportModal('materials',parsed,fname);
+}
+function parsePricingSheet(wb,fname){
+  const rows=sheetToRows(wb,'Pricing Rules');
+  if(rows===null){showBanner('pricing','error','Sheet "Pricing Rules" not found.');return}
+  if(!rows.length){showBanner('pricing','error','No data rows found.');return}
+  const parsed=rows.map(r=>({id:uid(),name:String(r['rule name']||r['name']||'').trim(),jobtype:String(r['job type']||r['jobtype']||'Custom').trim(),base:parseFloat(r['base price ($)']||r['base']||0)||0,perunit:parseFloat(r['price per unit ($)']||r['per unit']||0)||0,minqty:parseInt(r['min quantity']||r['min qty']||1)||1,markup:parseFloat(r['markup %']||r['markup']||0)||0,notes:String(r['notes']||'').trim()})).filter(r=>r.name);
+  if(!parsed.length){showBanner('pricing','error','No valid rows found.');return}
+  pendingImport={type:'pricing',data:parsed};showImportModal('pricing',parsed,fname);
+}
+function showImportModal(type,data,fname){
+  const isM=type==='materials';
+  document.getElementById('modal-title').textContent=`Import ${isM?'materials':'pricing rules'} from ${fname}`;
+  const preview=data.slice(0,6);
+  const more=data.length>6?`<p style="font-size:11px;color:var(--text3);margin-top:8px">… and ${data.length-6} more rows</p>`:'';
+  document.getElementById('modal-body').innerHTML=`
+    <div class="banner banner-success" style="margin-bottom:14px"><i class="ti ti-table-import" aria-hidden="true"></i><span><strong>${data.length} rows</strong> ready to import from <em>${fname}</em>. Existing ${isM?'materials':'pricing rules'} will be replaced.</span></div>
+    <div>
+      <div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Preview</div>
+      ${preview.map(r=>isM
+        ?`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px"><span style="font-weight:500">${r.name}</span><span style="color:var(--text2)">${r.category} · ${r.unit} · $${r.cost.toFixed(3)}</span></div>`
+        :`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px"><span style="font-weight:500">${r.name}</span><span style="color:var(--text2)">${r.jobtype} · $${r.base.toFixed(2)} base · ${r.markup}% markup</span></div>`
+      ).join('')}
+      ${more}
+    </div>`;
+  document.getElementById('import-modal').classList.remove('hidden');
+}
+async function confirmImport(){
+  if(!pendingImport)return;
+  if(pendingImport.type==='materials'){
+    materials=pendingImport.data;dbSet(DB_MATS,materials);renderMats();
+    showBanner('materials','success',`✓ ${materials.length} materials imported successfully.`);
+  }else{
+    pricing=pendingImport.data;dbSet(DB_PRICING,pricing);renderP();renderQuoteRulesTable();
+    showBanner('pricing','success',`✓ ${pricing.length} pricing rules imported successfully.`);
+  }
+  pendingImport=null;closeModal();
+}
+function closeModal(){document.getElementById('import-modal').classList.add('hidden');}
+
+function showBanner(view,type,msg){
+  const id=view==='materials'?'mat-banner':'pricing-banner';
+  const el=document.getElementById(id);
+  el.className='banner '+(type==='success'?'banner-success':'banner-error');
+  el.textContent=msg;el.classList.remove('hidden');
+  if(type==='success')setTimeout(()=>el.classList.add('hidden'),5000);
+}
+
+// ── EXCEL EXPORT ──────────────────────────────────────────────────────────────
+function exportMatsExcel(){
+  if(!materials.length){alert('No materials to export.');return}
+  const wb=XLSX.utils.book_new();
+  addMatsSheet(wb);addPricingSheet(wb);
+  XLSX.writeFile(wb,'PrintFlow_Materials.xlsx');
+}
+function exportPricingExcel(){
+  if(!pricing.length){alert('No pricing rules to export.');return}
+  const wb=XLSX.utils.book_new();
+  addMatsSheet(wb);addPricingSheet(wb);
+  XLSX.writeFile(wb,'PrintFlow_Pricing.xlsx');
+}
+function addMatsSheet(wb){
+  const ws=XLSX.utils.aoa_to_sheet([
+    ['PrintFlow — Material Database'],['Blue values are editable inputs.'],
+    ['Name','Category','Unit','Cost per unit ($)','Stock quantity','Reorder level','Notes'],
+    ...materials.map(m=>[m.name,m.category,m.unit,m.cost,m.stock,m.reorder,m.notes||''])
+  ]);
+  ws['!cols']=[{wch:28},{wch:18},{wch:10},{wch:18},{wch:15},{wch:14},{wch:28}];
+  XLSX.utils.book_append_sheet(wb,ws,'Materials');
+}
+function addPricingSheet(wb){
+  const ws=XLSX.utils.aoa_to_sheet([
+    ['PrintFlow — Pricing Rules'],['Markup % is applied on top of base + per-unit cost.'],
+    ['Rule name','Job type','Base price ($)','Price per unit ($)','Min quantity','Markup %','Notes'],
+    ...pricing.map(p=>[p.name,p.jobtype,p.base,p.perunit,p.minqty||1,p.markup||0,p.notes||''])
+  ]);
+  ws['!cols']=[{wch:28},{wch:18},{wch:14},{wch:16},{wch:13},{wch:10},{wch:32}];
+  XLSX.utils.book_append_sheet(wb,ws,'Pricing Rules');
+}
+
+// ── START ────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
